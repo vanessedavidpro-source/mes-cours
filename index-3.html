@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mes cours">
+<title>Mes cours</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--txt:#2b2118;--mute:#7a6a5a;--acc:#a8652a;--acc-t:#fff;--line:#e6dccf;--bad:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1813;--card:#2a231c;--txt:#f1e9de;--mute:#b3a291;--acc:#d9894a;--acc-t:#1d1813;--line:#3d3328;--bad:#ff8a80}}
+:root[data-theme="dark"]{--bg:#1d1813;--card:#2a231c;--txt:#f1e9de;--mute:#b3a291;--acc:#d9894a;--acc-t:#1d1813;--line:#3d3328;--bad:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:17px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:8px 0 12px}
+h3{font-size:15px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:20px 0 4px}
+input,select{width:100%;padding:14px;font-size:17px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--txt)}
+label{display:block;margin:14px 0 6px;color:var(--mute);font-size:15px}
+.lab{font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 -4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1}
+button{font:inherit}
+button.chip{padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--txt)}
+button.chip.on{background:var(--acc);color:var(--acc-t);border-color:var(--acc)}
+a.big{display:block;text-align:center;padding:16px;margin-top:18px;border-radius:12px;background:var(--acc);color:var(--acc-t);font-weight:600;text-decoration:none}
+.card{display:flex;align-items:stretch;margin:8px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.card .main{flex:1;text-align:left;padding:14px 16px;background:none;border:0;color:var(--txt)}
+.card .star{width:56px;background:none;border:0;border-left:1px solid var(--line);font-size:22px;color:var(--mute)}
+.card .star.on{color:#e0a100}
+.card small{display:block;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin-right:6px}
+.tag.corr{color:var(--bad);border-color:var(--bad)}
+.msg{color:var(--mute);text-align:center;margin:24px 0}
+.path{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;word-break:break-all}
+.prev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.prev h2{font-size:18px;margin:0 0 8px}
+.prev iframe{width:100%;aspect-ratio:1/1;border:1px solid var(--line);border-radius:10px;background:#fff}
+.prev a{display:block;text-align:center;margin-top:10px;padding:12px;border-radius:12px;background:var(--acc);color:var(--acc-t);font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<h1>🪵 Mes cours</h1>
+<div class="tabs"><button class="chip on" id="tab1">📚 Mes cours</button><button class="chip" id="tab2">➕ Déposer un PDF</button></div>
+
+<section id="v1">
+<input id="q" type="search" placeholder="Rechercher un cours…" autocomplete="off">
+<div class="lab">CLASSE</div><div class="row" id="classes"></div>
+<div class="lab">TYPE DE COURS</div><div class="row" id="types"></div>
+<div class="lab">DOCUMENT</div><div class="row" id="docs"></div>
+<div id="prev"></div>
+<div id="list"></div>
+</section>
+
+<section id="v2" hidden>
+<label for="fc">Classe</label><select id="fc"></select>
+<label for="ft">Type de cours</label><select id="ft"></select>
+<label for="fd">Document</label><select id="fd"></select>
+<label for="fs">Séquence (facultatif, ex. Niveaux et aplomb)</label><input id="fs" autocomplete="off">
+<label>Dossier de destination</label>
+<div class="path" id="path"></div>
+<a class="big" id="up" target="_blank" rel="noopener">Ouvrir la page de dépôt GitHub</a>
+<p class="msg">Sur la page qui s’ouvre, glisse tes PDF puis clique sur « Commit changes ». Le nom du fichier devient le titre du cours. Reviens ici après une minute et recharge la page.</p>
+</section>
+</main>
+<script>
+const CLASSES=["CAP 1re année","CAP 2e année","2nde bac pro","1re bac pro TMA","Terminale bac pro TMA"];
+const TYPES=["Analyse","Soutien au parcours","Chef-d’œuvre","AP","Atelier","Autre"];
+const DOCS=["Cours","Synthèse","Fiche contrat","Fiche élève","Évaluation","Correction","Version dys"];
+const $=id=>document.getElementById(id);
+let courses=[],cl="Toutes",ty="Tous",dc="Tous",sel=null,loaded=false,err="";
+let stars=[];try{stars=JSON.parse(localStorage.getItem("stars")||"[]")}catch(e){}
+const saveStars=()=>{try{localStorage.setItem("stars",JSON.stringify(stars))}catch(e){}};
+
+const qp=new URLSearchParams(location.search).get("repo");
+const RI=qp?{o:qp.split("/")[0],r:qp.split("/")[1]}:{o:location.hostname.replace(/\.github\.io$/,""),r:location.pathname.split("/")[1]||""};
+const enc=p=>p.split("/").map(encodeURIComponent).join("/");
+
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function chips(box,items,cur,fn){box.textContent="";items.forEach(x=>{const b=el("button","chip"+(x===cur?" on":""),x);b.onclick=()=>fn(x);box.appendChild(b)})}
+function fill(s,arr){arr.forEach(x=>{const o=el("option",null,x);o.value=x;s.appendChild(o)})}
+fill($("fc"),CLASSES);fill($("ft"),TYPES);fill($("fd"),DOCS);
+
+function tab(n){$("v1").hidden=n!==1;$("v2").hidden=n!==2;$("tab1").className="chip"+(n===1?" on":"");$("tab2").className="chip"+(n===2?" on":"")}
+$("tab1").onclick=()=>tab(1);$("tab2").onclick=()=>tab(2);
+
+function depot(){
+ const seq=$("fs").value.trim().replace(/[\/\\]/g,"-")||"-";
+ const p=["cours",$("fc").value,$("ft").value,$("fd").value,seq].join("/");
+ $("path").textContent=p+"/";
+ $("up").href="https://github.com/"+RI.o+"/"+RI.r+"/upload/main/"+enc(p);
+}
+["fc","ft","fd"].forEach(i=>$(i).onchange=depot);$("fs").oninput=depot;depot();
+
+function parse(tree){
+ return tree.filter(x=>x.type==="blob"&&/^cours\/.+\.pdf$/i.test(x.path)).map(x=>x.path.split("/")).filter(p=>p.length===6)
+  .map(p=>({id:p.join("/"),t:p[5].replace(/\.pdf$/i,""),classe:p[1],type:p[2],doc:p[3],seq:p[4]==="-"?"":p[4],url:enc(p.join("/"))}));
+}
+async function refresh(){
+ let cache=null;try{cache=JSON.parse(localStorage.getItem("cache")||"null")}catch(e){}
+ if(cache){courses=cache.c;loaded=true;render()}
+ if(cache&&Date.now()-cache.ts<120000)return;
+ try{
+  let tree=null;
+  for(const br of["main","master"]){const r=await fetch("https://api.github.com/repos/"+RI.o+"/"+RI.r+"/git/trees/"+br+"?recursive=1");if(r.ok){tree=(await r.json()).tree;break}}
+  if(!tree)throw 0;
+  courses=parse(tree);loaded=true;err="";
+  try{localStorage.setItem("cache",JSON.stringify({ts:Date.now(),c:courses}))}catch(e){}
+ }catch(e){if(!cache){err="Impossible de charger les cours (vérifie la connexion, ou réessaie dans quelques minutes)."}}
+ render();
+}
+
+const docOf=c=>c.doc||"Cours";
+function card(c){
+ const d=el("div","card"+(c.id===sel?" sel":""));
+ const b=el("button","main");b.appendChild(el("span",null,c.t));
+ const s=el("small");s.appendChild(el("span","tag"+(docOf(c)==="Correction"?" corr":""),docOf(c)));
+ s.appendChild(document.createTextNode(c.classe+" · "+c.type));b.appendChild(s);
+ b.onclick=()=>{sel=c.id;render();$("prev").scrollIntoView({behavior:"smooth",block:"start"})};
+ const on=stars.includes(c.id);
+ const st=el("button","star"+(on?" on":""),on?"★":"☆");
+ st.setAttribute("aria-label",on?"Retirer de cette semaine":"Ajouter à cette semaine");
+ st.onclick=()=>{stars=on?stars.filter(x=>x!==c.id):[...stars,c.id];saveStars();render()};
+ d.appendChild(b);d.appendChild(st);return d;
+}
+
+function render(){
+ const q=$("q").value.trim().toLowerCase();
+ chips($("classes"),["Toutes",...CLASSES],cl,x=>{cl=x;render()});
+ chips($("types"),["Tous",...TYPES],ty,x=>{ty=x;render()});
+ chips($("docs"),["Tous",...DOCS],dc,x=>{dc=x;render()});
+ const L=$("list");L.textContent="";
+ if(err){L.appendChild(el("p","msg",err));return}
+ if(!loaded){L.appendChild(el("p","msg","Chargement…"));return}
+ const byQ=c=>!q||c.t.toLowerCase().includes(q)||c.seq.toLowerCase().includes(q);
+ const byT=(a,b)=>DOCS.indexOf(docOf(a))-DOCS.indexOf(docOf(b))||a.t.localeCompare(b.t,"fr");
+ const week=courses.filter(c=>stars.includes(c.id)&&byQ(c)).sort(byT);
+ const rest=courses.filter(c=>!stars.includes(c.id)&&byQ(c)&&(cl==="Toutes"||c.classe===cl)&&(ty==="Tous"||c.type===ty)&&(dc==="Tous"||docOf(c)===dc));
+ if(week.length){L.appendChild(el("h3",null,"⭐ Cette semaine"));week.forEach(c=>L.appendChild(card(c)))}
+ if(!week.length&&!rest.length)L.appendChild(el("p","msg",courses.length?"Aucun cours trouvé.":"Aucun cours pour l’instant. Va dans « Déposer un PDF »."));
+ const g={};rest.forEach(c=>{const k=c.seq||"Sans séquence";(g[k]=g[k]||[]).push(c)});
+ Object.keys(g).sort((a,b)=>a==="Sans séquence"?1:b==="Sans séquence"?-1:a.localeCompare(b,"fr")).forEach(k=>{
+  L.appendChild(el("h3",null,k));g[k].sort(byT).forEach(c=>L.appendChild(card(c)))});
+ const P=$("prev");P.textContent="";
+ const c=courses.find(x=>x.id===sel);if(!c)return;
+ const box=el("div","prev");box.appendChild(el("h2",null,c.t));
+ const f=document.createElement("iframe");f.title="Aperçu";f.src=c.url;box.appendChild(f);
+ const a=el("a",null,"Ouvrir en grand");a.href=c.url;a.target="_blank";a.rel="noopener";box.appendChild(a);
+ P.appendChild(box);
+}
+$("q").addEventListener("input",render);
+render();refresh();
+</script>
+</body>
+</html>
